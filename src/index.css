@@ -1,0 +1,241 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* LayerFarm Brand Colors */
+    --color-brand-primary: 22 83 13;
+    --color-brand-accent: 249 168 37;
+    --color-brand-light: 232 245 233;
+
+    --background: 0 0% 97%;
+    --foreground: 160 15% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 160 15% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 160 15% 8%;
+    --primary: 125 75% 24%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 120 10% 95%;
+    --secondary-foreground: 160 10% 15%;
+    --muted: 120 8% 94%;
+    --muted-foreground: 160 8% 42%;
+    --accent: 43 96% 56%;
+    --accent-foreground: 20 14.3% 4.1%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 120 8% 88%;
+    --input: 120 8% 88%;
+    --ring: 125 75% 24%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 160 10% 6%;
+    --foreground: 120 8% 94%;
+    --card: 160 10% 10%;
+    --card-foreground: 120 8% 94%;
+    --popover: 160 10% 11%;
+    --popover-foreground: 120 8% 94%;
+    --primary: 125 65% 45%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 160 8% 14%;
+    --secondary-foreground: 120 8% 88%;
+    --muted: 160 8% 14%;
+    --muted-foreground: 120 6% 56%;
+    --accent: 43 96% 56%;
+    --accent-foreground: 20 14.3% 4.1%;
+    --destructive: 0 55% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 160 8% 18%;
+    --input: 160 8% 16%;
+    --ring: 125 65% 45%;
+  }
+}
+
+@layer base {
+  * { @apply border-border; }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  }
+  /* Dark mode: improve input/select/textarea contrast */
+  .dark input,
+  .dark select,
+  .dark textarea {
+    background-color: hsl(160 10% 12%);
+    border-color: hsl(160 8% 20%);
+    color: hsl(120 8% 92%);
+  }
+  .dark input::placeholder,
+  .dark textarea::placeholder {
+    color: hsl(120 6% 50%);
+  }
+  /* Dark modal overlays — proper layering */
+  .dark [class*="bg-black/"] {
+    backdrop-filter: blur(4px);
+  }
+}
+
+@layer components {
+  /* ── Stat card gradients ── */
+  .stat-card-green {
+    background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 100%);
+  }
+  .stat-card-gold {
+    background: linear-gradient(135deg, #F57F17 0%, #F9A825 100%);
+  }
+  .stat-card-teal {
+    background: linear-gradient(135deg, #00695C 0%, #00897B 100%);
+  }
+  .stat-card-red {
+    background: linear-gradient(135deg, #B71C1C 0%, #C62828 100%);
+  }
+
+  /* ── Glass card ── */
+  .glass-card {
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+  }
+  .dark .glass-card {
+    background: rgba(15, 30, 15, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* ── Shadow card ── */
+  .shadow-card {
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .dark .shadow-card {
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+
+  /* ── Glow effects ── */
+  .shadow-glow-green {
+    box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.25), 0 4px 12px rgba(27, 94, 32, 0.2);
+  }
+  .shadow-glow-gold {
+    box-shadow: 0 0 0 3px rgba(249, 168, 37, 0.3), 0 4px 12px rgba(249, 168, 37, 0.2);
+  }
+  .dark .shadow-glow-green {
+    box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.4), 0 4px 16px rgba(27, 94, 32, 0.4);
+  }
+  .dark .shadow-glow-gold {
+    box-shadow: 0 0 0 3px rgba(249, 168, 37, 0.4), 0 4px 16px rgba(249, 168, 37, 0.3);
+  }
+
+  /* ── Badges ── */
+  .badge-green {
+    @apply bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300;
+  }
+  .badge-yellow {
+    @apply bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300;
+  }
+  .badge-red {
+    @apply bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300;
+  }
+  .badge-blue {
+    @apply bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300;
+  }
+
+  /* ── Recharts dark mode overrides ── */
+  .dark .recharts-cartesian-grid line {
+    stroke: hsl(160 8% 22%);
+  }
+  .dark .recharts-text {
+    fill: hsl(120 6% 56%) !important;
+  }
+  .dark .recharts-tooltip-wrapper .recharts-default-tooltip {
+    background: hsl(160 10% 12%) !important;
+    border-color: hsl(160 8% 20%) !important;
+    color: hsl(120 8% 90%) !important;
+  }
+  .dark .recharts-legend-item-text {
+    color: hsl(120 6% 70%) !important;
+  }
+  .dark .recharts-surface {
+    filter: none;
+  }
+
+  /* ── Table dark mode ── */
+  .dark table th {
+    background: hsl(160 10% 13%);
+  }
+  .dark table tr:hover td {
+    background: hsl(160 10% 13%);
+  }
+
+  /* ── Modal backdrop ── */
+  .modal-backdrop {
+    @apply fixed inset-0 z-50 flex items-center justify-center p-4;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(6px);
+  }
+  .dark .modal-backdrop {
+    background: rgba(0, 0, 0, 0.75);
+  }
+
+  /* ── Sidebar shadow ── */
+  .shadow-sidebar {
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.25);
+  }
+
+  /* ── Scrollbar ── */
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+}
+
+/* ── Custom scrollbar ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2E7D32; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #1B5E20; }
+.dark ::-webkit-scrollbar-thumb { background: #388E3C; }
+
+/* ── Animations ── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes pulseGreen {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.5); }
+  50%       { box-shadow: 0 0 0 6px rgba(46, 125, 50, 0); }
+}
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to   { background-position: 200% 0; }
+}
+
+.animate-fade-in-up   { animation: fadeInUp 0.45s ease forwards; }
+.animate-fade-in      { animation: fadeIn 0.35s ease forwards; }
+.animate-slide-in-left { animation: slideInLeft 0.4s ease forwards; }
+.animate-pulse-green  { animation: pulseGreen 2s ease-in-out infinite; }
+.animate-pulse-dot    { animation: pulseDot 1.5s ease-in-out infinite; }
+
+/* ── Stagger delays ── */
+.delay-100 { animation-delay: 0.1s; }
+.delay-200 { animation-delay: 0.2s; }
+.delay-300 { animation-delay: 0.3s; }
+.delay-400 { animation-delay: 0.4s; }
+.delay-500 { animation-delay: 0.5s; }
