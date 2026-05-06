@@ -83,6 +83,12 @@
   .dark [class*="bg-black/"] {
     backdrop-filter: blur(4px);
   }
+
+  /* Enhanced focus rings */
+  *:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
 }
 
 @layer components {
@@ -98,6 +104,18 @@
   }
   .stat-card-red {
     background: linear-gradient(135deg, #B71C1C 0%, #C62828 100%);
+  }
+
+  /* ── Hover lift ── */
+  .hover-lift {
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+  }
+  .dark .hover-lift:hover {
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
   }
 
   /* ── Glass card ── */
