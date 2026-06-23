@@ -287,7 +287,7 @@ export default function Customers() {
               <div className="bg-gradient-to-r from-[#0d2e0d] to-[#1B5E20] p-5">
                 <div className="flex items-start gap-4">
                   <div className="w-14 h-14 rounded-2xl bg-brand-gold/25 border-2 border-brand-gold/40 flex items-center justify-center flex-shrink-0">
-                    <span className="text-white font-display font-black text-lg">{getInitials(selected.name)}</span>
+                    <span className="text-white font-display font-bold text-lg">{getInitials(selected.name)}</span>
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="font-display font-bold text-white text-lg leading-tight truncate">{selected.name}</h3>

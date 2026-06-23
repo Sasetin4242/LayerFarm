@@ -245,7 +245,7 @@ export default function Landing() {
                 }`}
               >
                 {plan.popular && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-brand-gold text-gray-900 text-xs font-black px-4 py-1.5 rounded-full shadow-glow-gold whitespace-nowrap">
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-brand-gold text-gray-900 text-xs font-bold px-4 py-1.5 rounded-full shadow-glow-gold whitespace-nowrap">
                     Most Popular
                   </div>
                 )}

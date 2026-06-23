@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Egg, Check, Building2, User, Mail, Lock, MapPin } from "lucide-react";
-import { login } from "@/lib/auth";
+import { login, register } from "@/lib/auth";
 import { toast } from "sonner";
 
 const STEPS = ["Account", "Organization", "Plan"];
@@ -29,10 +29,21 @@ export default function Register() {
 
   async function handleFinish() {
     setLoading(true);
-    await new Promise(r => setTimeout(r, 1200));
-    login("owner@layerfarm.demo", "demo");
-    toast.success("Welcome to LayerFarm Cloud! Your account is ready.");
-    navigate("/dashboard");
+    const user = await register(
+      form.email,
+      form.password,
+      form.name,
+      form.orgName,
+      form.location,
+      form.plan
+    );
+    setLoading(false);
+    if (user) {
+      toast.success("Welcome to LayerFarm Cloud! Your account is ready.");
+      navigate("/dashboard");
+    } else {
+      toast.error("Failed to create account. Please try a different email or password.");
+    }
   }
 
   return (

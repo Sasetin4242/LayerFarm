@@ -216,7 +216,7 @@ export default function Inventory() {
                         <div className="w-14 h-1.5 bg-muted rounded-full overflow-hidden">
                           <div className={`h-full rounded-full transition-all ${isLow ? "bg-red-500" : pct > 80 ? "bg-brand-green" : "bg-brand-gold"}`} style={{ width: `${pct}%` }} />
                         </div>
-                        <span className={`text-[10px] font-black ${isLow ? "text-red-600" : "text-brand-green"}`}>{isLow ? "LOW" : "OK"}</span>
+                        <span className={`text-[10px] font-bold ${isLow ? "text-red-600" : "text-brand-green"}`}>{isLow ? "LOW" : "OK"}</span>
                       </div>
                     </td>
                     <td className="px-4 py-3.5 text-muted-foreground text-xs">{formatDate(item.updated_at)}</td>

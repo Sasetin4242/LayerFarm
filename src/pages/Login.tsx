@@ -23,13 +23,13 @@ export default function Login() {
     setError("");
     setLoading(true);
     await new Promise(r => setTimeout(r, 600));
-    const user = login(email, password);
+    const user = await login(email, password);
     setLoading(false);
     if (user) {
       toast.success(`Welcome back, ${user.name.split(" ")[0]}!`);
       navigate("/dashboard");
     } else {
-      setError("Invalid credentials. Use one of the demo accounts below.");
+      setError("Invalid credentials or error logging in. Please check your network or try again.");
     }
   }
 

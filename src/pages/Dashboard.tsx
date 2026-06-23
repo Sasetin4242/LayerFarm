@@ -214,7 +214,7 @@ export default function Dashboard() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {briefing.recommendations.slice(0, 3).map((rec, i) => (
                     <div key={i} className="flex gap-3 p-3.5 bg-muted/40 dark:bg-white/[0.04] rounded-xl border border-border hover:border-brand-green/30 transition-colors group">
-                      <span className="flex-shrink-0 w-6 h-6 rounded-lg bg-brand-green text-white text-xs font-black flex items-center justify-center mt-0.5 group-hover:bg-[#2E7D32] transition-colors">{i + 1}</span>
+                      <span className="flex-shrink-0 w-6 h-6 rounded-lg bg-brand-green text-white text-xs font-bold flex items-center justify-center mt-0.5 group-hover:bg-[#2E7D32] transition-colors">{i + 1}</span>
                       <p className="text-sm text-foreground leading-relaxed">{rec}</p>
                     </div>
                   ))}
