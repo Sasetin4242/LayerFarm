@@ -38,13 +38,7 @@ export default function NotificationsPage() {
 
   return (
     <div className="space-y-6 animate-fade-in max-w-3xl">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="font-display text-2xl font-bold text-foreground">Notifications</h2>
-          <p className="text-muted-foreground text-sm mt-0.5">
-            {unreadCount > 0 ? <><span className="text-brand-green font-semibold">{unreadCount} unread</span> — stay on top of alerts and updates</> : "All caught up — no unread notifications"}
-          </p>
-        </div>
+      <div className="flex justify-end">
         {unreadCount > 0 && (
           <button onClick={markAllRead} className="inline-flex items-center gap-2 text-sm font-medium text-brand-green hover:underline">
             <CheckCheck className="w-4 h-4" />Mark all as read

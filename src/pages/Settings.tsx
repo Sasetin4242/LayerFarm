@@ -57,10 +57,7 @@ export default function Settings() {
 
   return (
     <div className="space-y-6 animate-fade-in max-w-4xl">
-      <div>
-        <h2 className="font-display text-2xl font-bold text-foreground">{t("settings_title")}</h2>
-        <p className="text-muted-foreground text-sm mt-0.5">{t("settings_subtitle")}</p>
-      </div>
+
 
       {/* Tab bar — scrollable on mobile */}
       <div className="flex gap-1 bg-muted dark:bg-muted/60 p-1 rounded-xl overflow-x-auto scrollbar-hide w-fit max-w-full">

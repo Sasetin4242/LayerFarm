@@ -39,15 +39,7 @@ export default function AdminPanel() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-brand-green/10 flex items-center justify-center">
-          <ShieldCheck className="w-5 h-5 text-brand-green" />
-        </div>
-        <div>
-          <h2 className="font-display text-2xl font-bold text-foreground">SaaS Admin Panel</h2>
-          <p className="text-muted-foreground text-sm">Manage all tenants, subscriptions, and platform health</p>
-        </div>
-      </div>
+
 
       {/* Platform KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

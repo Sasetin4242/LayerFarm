@@ -241,6 +241,21 @@ export default function Production() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
+  const formattedDate = useMemo(() => {
+    if (!selectedDate) return "";
+    const parts = selectedDate.split("-");
+    if (parts.length !== 3) return selectedDate;
+    const year = parseInt(parts[0], 10);
+    const month = parseInt(parts[1], 10) - 1;
+    const day = parseInt(parts[2], 10);
+    const d = new Date(year, month, day);
+    return d.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  }, [selectedDate]);
+
   // ── Filters ─────────────────────────────────────────────────────
   const [locationFilter, setLocationFilter] = useState("all");
   const [activeMetric, setActiveMetric] = useState<
@@ -672,68 +687,64 @@ export default function Production() {
   return (
     <div className="space-y-5 animate-fade-in pb-24">
 
-      {/* ── Page Header ─────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 className="font-display text-3xl font-extrabold text-foreground tracking-tight">Production</h2>
-          <p className="text-muted-foreground text-sm mt-0.5 font-medium">Monitor daily yield and manage flock inputs.</p>
-        </div>
-        <div className="flex items-center gap-2 bg-muted/50 p-1 rounded-xl border border-border shadow-sm">
-          {(["dashboard", "ledger"] as const).map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === tab ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              {tab === "dashboard" ? <LayoutDashboard className="w-4 h-4" /> : <List className="w-4 h-4" />}
-              {tab.charAt(0).toUpperCase() + tab.slice(1)}
-            </button>
-          ))}
-        </div>
-      </div>
 
-      {/* ── Date Selector ────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row items-center justify-between bg-card border border-border p-4 sm:p-5 rounded-2xl shadow-sm gap-4">
-        <div className="flex items-center gap-4">
-          <div className="p-2.5 bg-brand-green/10 rounded-xl text-brand-green">
-            <CalendarIcon className="w-5 h-5" />
+      {/* ── Date Selector / Header Controls ────────────────────────── */}
+      <div className="flex flex-col sm:flex-row items-center justify-between bg-card border border-border py-2.5 px-4 rounded-xl shadow-sm gap-3">
+        <div className="flex items-center gap-3">
+          <div className="p-2 bg-brand-green/10 rounded-lg text-brand-green flex items-center justify-center">
+            <CalendarIcon className="w-4 h-4" />
           </div>
           <div>
-            <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-[0.2em] leading-none mb-2">Production For</p>
+            <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-[0.15em] leading-none mb-1">Production For</p>
             <div className="flex items-center gap-1">
               <button
                 onClick={() => setSelectedDate((p) => { const d = new Date(p); d.setDate(d.getDate() - 1); return d.toISOString().split("T")[0]; })}
-                className="p-1.5 hover:bg-muted rounded-xl transition-all active:scale-95"
+                className="p-1 hover:bg-muted rounded-lg transition-all active:scale-95 text-muted-foreground hover:text-foreground"
               >
-                <ChevronLeft className="w-5 h-5 text-muted-foreground" />
+                <ChevronLeft className="w-4 h-4" />
               </button>
-              <input
-                type="date"
-                value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
-                className="bg-transparent border-none text-2xl font-bold focus:outline-none cursor-pointer text-foreground tracking-tight"
-              />
+              
+              <div className="relative group flex items-center gap-1 px-1">
+                {/* Clicking anywhere on this area opens the date picker */}
+                <input
+                  type="date"
+                  value={selectedDate}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10"
+                />
+                <span className="text-sm font-bold text-foreground group-hover:text-brand-green transition-all tracking-tight select-none border-b border-dashed border-muted-foreground/30 group-hover:border-brand-green/50 pb-0.5">
+                  {formattedDate}
+                </span>
+                <CalendarIcon className="w-3.5 h-3.5 text-muted-foreground group-hover:text-brand-green transition-all ml-0.5" />
+              </div>
+
               <button
                 onClick={() => setSelectedDate((p) => { const d = new Date(p); d.setDate(d.getDate() + 1); return d.toISOString().split("T")[0]; })}
-                className="p-1.5 hover:bg-muted rounded-xl transition-all active:scale-95"
+                className="p-1 hover:bg-muted rounded-lg transition-all active:scale-95 text-muted-foreground hover:text-foreground"
               >
-                <ChevronRight className="w-5 h-5 text-muted-foreground" />
+                <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex items-center gap-1 bg-muted/50 p-1 rounded-xl border border-border shadow-sm">
+            {(["dashboard", "ledger"] as const).map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${activeTab === tab ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+              >
+                {tab === "dashboard" ? <LayoutDashboard className="w-3.5 h-3.5" /> : <List className="w-3.5 h-3.5" />}
+                {tab.charAt(0).toUpperCase() + tab.slice(1)}
+              </button>
+            ))}
+          </div>
           <button
             onClick={() => setShowExport(true)}
-            className="flex items-center gap-2 border border-border text-sm font-semibold px-4 py-2.5 rounded-xl hover:bg-muted transition-all text-foreground"
+            className="flex items-center gap-1.5 border border-border text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-muted transition-all text-foreground"
           >
-            <Download className="w-4 h-4" /> Export
-          </button>
-          <button
-            onClick={() => setSelectedDate(new Date().toISOString().split("T")[0])}
-            className="flex-1 sm:flex-none px-5 py-2.5 text-sm font-bold uppercase tracking-widest text-brand-green bg-brand-green/5 hover:bg-brand-green/10 border border-brand-green/20 rounded-xl transition-all active:scale-95"
-          >
-            Go to Today
+            <Download className="w-3.5 h-3.5" /> Export
           </button>
         </div>
       </div>
@@ -744,8 +755,8 @@ export default function Production() {
       {activeTab === "dashboard" && (
         <div className="space-y-5 animate-fade-in">
 
-          {/* ── KPI Cards ──────────────────────────────────────── */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {/* ── Summary Ribbon ──────────────────────────────────────── */}
+          <div className="bg-card border border-border rounded-2xl p-3 sm:p-4 shadow-sm flex flex-wrap items-center justify-between gap-3 sm:gap-4 overflow-x-auto no-scrollbar">
             {kpiCards.map((card) => {
               const isActive = activeMetric === card.id;
               const Icon = card.icon;
@@ -753,292 +764,197 @@ export default function Production() {
                 <button
                   key={card.id}
                   onClick={() => setActiveMetric(card.id as any)}
-                  className={`text-left p-4 rounded-2xl border-2 transition-all hover:shadow-md ${
-                    isActive
-                      ? "border-brand-green bg-card shadow-md scale-[1.02]"
-                      : "border-border bg-card hover:border-brand-green/30 opacity-85 hover:opacity-100"
+                  className={`flex-shrink-0 flex items-center gap-2.5 sm:gap-3 px-3 py-2 rounded-xl transition-all ${
+                    isActive ? "bg-muted shadow-inner ring-1 ring-border" : "hover:bg-muted/50"
                   }`}
                 >
-                  <div className="flex justify-between items-start mb-3">
-                    <div className={`p-2 rounded-xl ${card.iconBg}`}>
-                      <Icon className={`w-3.5 h-3.5 ${card.iconColor}`} />
-                    </div>
-                    {card.badge && (
-                      <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-lg leading-none ${card.badgeColor}`}>
-                        {card.badge}
-                      </span>
-                    )}
+                  <div className={`p-1.5 rounded-lg ${card.iconBg}`}>
+                    <Icon className={`w-4 h-4 ${card.iconColor}`} />
                   </div>
-                  <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest leading-none mb-1.5">
-                    {card.label}
-                  </p>
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-xl font-bold text-foreground leading-none">{card.value}</span>
-                    {"unit" in card && card.unit && (
-                      <span className="text-[10px] text-muted-foreground font-bold">{card.unit}</span>
-                    )}
+                  <div className="text-left">
+                    <p className="text-[9px] sm:text-[10px] font-bold text-muted-foreground uppercase tracking-widest leading-none mb-0.5">
+                      {card.label}
+                    </p>
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-base sm:text-lg font-bold text-foreground leading-none">{card.value}</span>
+                      {"unit" in card && card.unit && <span className="text-[9px] sm:text-[10px] text-muted-foreground font-bold">{card.unit}</span>}
+                    </div>
                   </div>
                 </button>
               );
             })}
           </div>
 
-          {/* ── Summary: Good Eggs / Bad Eggs / Total Birds ─────── */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {/* Good Eggs */}
-            <button
-              onClick={() => setActiveMetric("goodEggs")}
-              className={`flex items-center justify-between border rounded-2xl p-5 text-left transition-all ${
-                activeMetric === "goodEggs"
-                  ? "ring-2 ring-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/20 border-transparent scale-[1.02] shadow-md"
-                  : "bg-emerald-50/30 dark:bg-emerald-950/10 border-emerald-100 dark:border-emerald-900/30 hover:border-emerald-300 dark:hover:border-emerald-800 hover:shadow-sm hover:scale-[1.01]"
-              }`}
-            >
-              <div>
-                <p className="text-[9px] font-bold text-emerald-600 uppercase tracking-widest mb-2">GOOD EGGS</p>
-                <h3 className="text-3xl font-bold text-emerald-900 dark:text-emerald-100 leading-none">{stats.goodEggs.toLocaleString()}</h3>
-                {stats.todayGoodEggs > 0 && (
-                  <p className="text-[10px] text-emerald-500 font-bold mt-1">+{stats.todayGoodEggs.toLocaleString()} today</p>
-                )}
-              </div>
-              <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center shrink-0">
-                <CheckCircle2 className="w-6 h-6 text-emerald-600" />
-              </div>
-            </button>
-
-            {/* Bad Eggs */}
-            <button
-              onClick={() => setActiveMetric("badEggs")}
-              className={`flex items-center justify-between border rounded-2xl p-5 text-left transition-all ${
-                activeMetric === "badEggs"
-                  ? "ring-2 ring-red-500 bg-red-50/80 dark:bg-red-950/20 border-transparent scale-[1.02] shadow-md"
-                  : "bg-red-50/30 dark:bg-red-950/10 border-red-100 dark:border-red-900/30 hover:border-red-300 dark:hover:border-red-800 hover:shadow-sm hover:scale-[1.01]"
-              }`}
-            >
-              <div>
-                <p className="text-[9px] font-bold text-red-600 uppercase tracking-widest mb-2">BAD EGGS</p>
-                <h3 className="text-3xl font-bold text-red-900 dark:text-red-100 leading-none">{stats.badEggs.toLocaleString()}</h3>
-                {stats.todayBadEggs > 0 && (
-                  <p className="text-[10px] text-red-500 font-bold mt-1">+{stats.todayBadEggs} today</p>
-                )}
-              </div>
-              <div className="w-12 h-12 rounded-2xl bg-red-100 dark:bg-red-900/40 flex items-center justify-center shrink-0">
-                <AlertTriangle className="w-6 h-6 text-red-500" />
-              </div>
-            </button>
-
-            {/* Total Birds */}
-            <button
-              onClick={() => setActiveMetric("totalBirds")}
-              className={`flex items-center justify-between border rounded-2xl p-5 text-left transition-all ${
-                activeMetric === "totalBirds"
-                  ? "ring-2 ring-blue-500 bg-blue-50/80 dark:bg-blue-950/20 border-transparent scale-[1.02] shadow-md"
-                  : "bg-blue-50/30 dark:bg-blue-950/10 border-blue-100 dark:border-blue-900/30 hover:border-blue-300 dark:hover:border-blue-800 hover:shadow-sm hover:scale-[1.01]"
-              }`}
-            >
-              <div>
-                <p className="text-[9px] font-bold text-blue-600 uppercase tracking-widest mb-2">TOTAL BIRDS</p>
-                <h3 className="text-3xl font-bold text-blue-900 dark:text-blue-100 leading-none">{stats.activeBirds.toLocaleString()}</h3>
-                <p className="text-[10px] text-blue-500 font-bold mt-1">{filteredHouses.length} active houses</p>
-              </div>
-              <div className="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center shrink-0">
-                <Users className="w-6 h-6 text-blue-600" />
-              </div>
-            </button>
-          </div>
-
-          {/* ── Chart + Daily Overview ──────────────────────────── */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-
-            {/* Performance Trend */}
-            <div className="lg:col-span-2 bg-card border border-border rounded-2xl p-6 shadow-sm flex flex-col">
-              <div className="flex items-start justify-between mb-5">
+          <div className="grid grid-cols-1 xl:grid-cols-5 gap-5">
+            {/* Left: Spreadsheet Data Table */}
+            <div className="xl:col-span-3 bg-card border border-border rounded-2xl shadow-sm flex flex-col">
+              {/* Location tabs + Header */}
+              <div className="p-4 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
                 <div>
-                  <h3 className="text-sm font-bold uppercase tracking-tight text-foreground">Performance Trend</h3>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    Showing <span className="font-bold text-foreground capitalize">{activeMetric.replace(/([A-Z])/g, " $1")}</span>{" "}
-                    across {filteredHouseIds.length > 0 ? `${filteredHouseIds.length} selected house${filteredHouseIds.length > 1 ? "s" : ""}` : "all houses"}
-                  </p>
+                  <h3 className="font-bold text-base text-foreground">Production Report</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">Daily farm performance per house</p>
                 </div>
-                <button
-                  onClick={() => setFilteredHouseIds([])}
-                  className="text-[10px] font-bold text-brand-green uppercase tracking-widest hover:underline flex-shrink-0"
-                >
-                  Clear Filters
-                </button>
-              </div>
-
-              <ResponsiveContainer width="100%" height={280}>
-                <AreaChart data={chartData} margin={{ top: 5, right: 5, left: -25, bottom: 5 }}>
-                  <defs>
-                    <linearGradient id="metricGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={metricStrokeColor} stopOpacity={0.18} />
-                      <stop offset="100%" stopColor={metricStrokeColor} stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(0,0,0,0.04)" />
-                  <XAxis
-                    dataKey="date"
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fontSize: 9, fontWeight: 700, fill: "var(--muted-foreground)" }}
-                    interval={3}
-                    dy={8}
-                  />
-                  <YAxis
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fontSize: 9, fontWeight: 700, fill: "var(--muted-foreground)" }}
-                    width={45}
-                    tickFormatter={(v) => v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v}
-                  />
-                  <Tooltip content={<ChartTooltip />} cursor={{ stroke: metricStrokeColor, strokeWidth: 1, strokeDasharray: "4 4" }} />
-                  <Area
-                    type="monotone"
-                    dataKey={activeMetric}
-                    stroke={metricStrokeColor}
-                    strokeWidth={2.5}
-                    fill="url(#metricGradient)"
-                    dot={false}
-                    activeDot={{ r: 5, fill: metricStrokeColor, stroke: "var(--card)", strokeWidth: 2 }}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-
-            {/* Daily Overview */}
-            <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm flex flex-col">
-              <div className="p-5 pb-3 border-b border-border">
-                <h3 className="font-bold text-base text-foreground">Daily Overview</h3>
-                <p className="text-xs text-muted-foreground mt-0.5">Select a house to encode data</p>
-
-                {/* Location tabs */}
                 {isOwnerOrAdmin && (
-                  <div className="flex gap-1 mt-3 bg-muted/40 p-1 rounded-xl overflow-x-auto no-scrollbar">
+                  <div className="flex gap-1 bg-muted/40 p-1 rounded-xl overflow-x-auto no-scrollbar">
                     {["all", "PAM", "LPK", "MER"].map((loc) => (
                       <button
                         key={loc}
                         onClick={() => setLocationFilter(loc)}
-                        className={`flex-shrink-0 px-3 py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-widest transition-all ${
-                          locationFilter === loc
-                            ? "bg-brand-green text-white shadow-sm"
-                            : "text-muted-foreground hover:text-foreground"
+                        className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all whitespace-nowrap ${
+                          locationFilter === loc ? "bg-brand-green text-white shadow-sm" : "text-muted-foreground hover:text-foreground"
                         }`}
                       >
-                        {loc === "all" ? "All" : loc}
+                        {loc === "all" ? "All Locations" : loc}
                       </button>
                     ))}
                   </div>
                 )}
               </div>
+              
+              <div className="overflow-x-auto flex-1">
+                <table className="w-full text-left text-sm whitespace-nowrap">
+                  <thead>
+                    <tr className="bg-muted/30 border-b border-border">
+                      <th className="px-4 py-3 text-[10px] font-bold text-muted-foreground w-8 sticky left-0 bg-muted/30 z-10 backdrop-blur-sm"></th>
+                      <th className="px-4 py-3 text-[10px] font-bold text-muted-foreground sticky left-8 bg-muted/30 z-10 backdrop-blur-sm">House</th>
+                      <th className="px-4 py-3 text-[10px] font-bold text-muted-foreground text-right">Age</th>
+                      <th className="px-4 py-3 text-[10px] font-bold text-right border-r border-border/50">Birds</th>
+                      <th className="px-4 py-3 text-[10px] font-bold text-emerald-600 dark:text-emerald-500 text-right">Good Eggs</th>
+                      <th className="px-4 py-3 text-[10px] font-bold text-red-600 dark:text-red-500 text-right">Bad Eggs</th>
+                      <th className="px-4 py-3 text-[10px] font-bold text-brand-green text-right border-r border-border/50">Prod %</th>
+                      <th className="px-4 py-3 text-[10px] font-bold text-red-600 dark:text-red-500 text-right">Mortality</th>
+                      <th className="px-4 py-3 text-[10px] font-bold text-amber-600 dark:text-amber-500 text-right">Feed (kg)</th>
+                      <th className="px-4 py-3 text-[10px] font-bold text-blue-600 dark:text-blue-500 text-right border-r border-border/50">Water (m³)</th>
+                      <th className="px-4 py-3 text-[10px] font-bold text-muted-foreground text-center">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/50">
+                    {filteredHouses.length === 0 ? (
+                      <tr><td colSpan={11} className="p-8 text-center text-xs text-muted-foreground bg-card">No houses found for this location.</td></tr>
+                    ) : (
+                      filteredHouses.map((house, idx) => {
+                        const { eggs, rate } = houseProductionRate(house);
+                        const isChecked = filteredHouseIds.includes(house.id);
+                        
+                        // Calculate today's metrics for this specific house
+                        const houseLogs = logs.filter(e => e.house_id === house.id && e.event_date === selectedDate);
+                        const sum = (cat: string, type: string) => houseLogs.filter(e => e.event_type === type && (!cat || e.item_category === cat)).reduce((s, e) => s + Number(e.quantity || 0), 0);
+                        
+                        const hGoodEggs = sum("good", "egg_production");
+                        const hBadEggs = sum("bad", "egg_production");
+                        const hMortality = sum("", "mortality");
+                        const hFeed = sum("", "feed_usage");
+                        const hWater = sum("", "water_usage");
+                        const hBirds = Number(house.flock?.currentCount ?? house.currentBirds ?? 0);
+                        const hasData = hGoodEggs > 0 || hBadEggs > 0 || hMortality > 0 || hFeed > 0 || hWater > 0;
 
-              <div className="divide-y divide-border flex-1 overflow-y-auto no-scrollbar">
-                {filteredHouses.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-muted-foreground">No houses for this location.</div>
-                ) : (
-                  filteredHouses.map((house, idx) => {
-                    const { eggs, rate } = houseProductionRate(house);
-                    const isChecked = filteredHouseIds.includes(house.id);
-                    const rateHigh = rate > 80;
-                    const rateOk = rate > 50;
-                    return (
-                      <div
-                        key={house.id}
-                        className={`flex items-center gap-3 px-5 py-3.5 transition-colors ${isChecked ? "bg-brand-green/5 dark:bg-brand-green/10" : "hover:bg-muted/40"}`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={() => setFilteredHouseIds((prev) => (isChecked ? prev.filter((id) => id !== house.id) : [...prev, house.id]))}
-                          className="w-4 h-4 rounded accent-brand-green cursor-pointer flex-shrink-0"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-bold text-foreground truncate">{house.name}</p>
-                          <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                            <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-tighter">
-                              AGE {formatAge(house.flock)}
-                            </span>
-                            <span
-                              className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${
-                                rateHigh
-                                  ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
-                                  : rateOk
-                                  ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
-                                  : "bg-muted text-muted-foreground"
-                              }`}
-                            >
-                              {rate.toFixed(1)}%
-                            </span>
-                          </div>
-                        </div>
-                        <button
-                          onClick={() => { setActiveHouseIndex(idx); setShowLogModal(true); }}
-                          className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-xl hover:bg-brand-green/10 text-brand-green transition-all active:scale-95"
-                          title={`Log production for ${house.name}`}
-                        >
-                          <Plus className="w-5 h-5" />
-                        </button>
-                      </div>
-                    );
-                  })
-                )}
+                        return (
+                          <tr key={house.id} className={`transition-colors hover:bg-muted/40 ${isChecked ? "bg-brand-green/5 dark:bg-brand-green/10" : "bg-card"}`}>
+                            <td className={`px-4 py-2.5 sticky left-0 z-10 backdrop-blur-md ${isChecked ? "bg-brand-green/[0.02]" : "bg-card/95"}`}>
+                              <input
+                                type="checkbox"
+                                checked={isChecked}
+                                onChange={() => setFilteredHouseIds((prev) => (isChecked ? prev.filter((id) => id !== house.id) : [...prev, house.id]))}
+                                className="w-4 h-4 rounded accent-brand-green cursor-pointer block"
+                              />
+                            </td>
+                            <td className={`px-4 py-2.5 sticky left-8 z-10 backdrop-blur-md border-r sm:border-r-0 border-border/50 ${isChecked ? "bg-brand-green/[0.02]" : "bg-card/95"}`}>
+                              <div className="flex items-center gap-2">
+                                <span className="text-[9px] font-bold bg-muted px-1.5 py-0.5 rounded text-muted-foreground uppercase">{house.farmCode}</span>
+                                <span className="font-bold text-foreground text-[11px]">{house.name}</span>
+                                {hasData && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse ml-1 shrink-0" title="Data logged today" />}
+                              </div>
+                            </td>
+                            <td className="px-4 py-2.5 text-right font-medium text-[11px] text-muted-foreground">{formatAge(house.flock)}</td>
+                            <td className="px-4 py-2.5 text-right font-bold text-foreground text-[11px] border-r border-border/50 bg-muted/5">{hBirds > 0 ? hBirds.toLocaleString() : "—"}</td>
+                            
+                            <td className={`px-4 py-2.5 text-right font-bold text-[11px] ${hGoodEggs > 0 ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground/30"}`}>{hGoodEggs > 0 ? hGoodEggs.toLocaleString() : "—"}</td>
+                            <td className={`px-4 py-2.5 text-right font-bold text-[11px] ${hBadEggs > 0 ? "text-red-600 dark:text-red-400" : "text-muted-foreground/30"}`}>{hBadEggs > 0 ? hBadEggs.toLocaleString() : "—"}</td>
+                            <td className="px-4 py-2.5 text-right border-r border-border/50">
+                              <span className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded ${hBirds > 0 ? (rate > 80 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400" : rate > 50 ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400" : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400") : "text-muted-foreground/30"}`}>
+                                {hBirds > 0 ? `${rate.toFixed(1)}%` : "—"}
+                              </span>
+                            </td>
+                            
+                            <td className={`px-4 py-2.5 text-right font-bold text-[11px] ${hMortality > 0 ? "text-red-600 dark:text-red-400 bg-red-50/50 dark:bg-red-900/10" : "text-muted-foreground/30"}`}>{hMortality > 0 ? hMortality.toLocaleString() : "—"}</td>
+                            <td className={`px-4 py-2.5 text-right font-medium text-[11px] ${hFeed > 0 ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground/30"}`}>{hFeed > 0 ? hFeed.toLocaleString() : "—"}</td>
+                            <td className={`px-4 py-2.5 text-right font-medium text-[11px] border-r border-border/50 ${hWater > 0 ? "text-blue-600 dark:text-blue-400" : "text-muted-foreground/30"}`}>{hWater > 0 ? hWater.toLocaleString() : "—"}</td>
+                            
+                            <td className="px-4 py-2.5 text-center">
+                              <button
+                                onClick={() => { setActiveHouseIndex(idx); setShowLogModal(true); }}
+                                className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-brand-green/10 hover:bg-brand-green hover:text-white text-brand-green transition-all active:scale-95"
+                                title={`Log Data for ${house.name}`}
+                              >
+                                <Plus className="w-4 h-4" />
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
               </div>
             </div>
-          </div>
 
-          {/* ── House Summary Cards ─────────────────────────────── */}
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-bold uppercase tracking-tight text-foreground">House Summary — <span className="text-muted-foreground font-semibold normal-case tracking-normal">{formatDate(selectedDate)}</span></h3>
-              <span className="text-[10px] text-muted-foreground font-bold">{filteredHouses.length} houses</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {filteredHouses.map((house, idx) => {
-                const { eggs, rate } = houseProductionRate(house);
-                const birds = Number(house.flock?.currentCount ?? house.currentBirds ?? 0);
-                const mort = logs.filter((e) => e.house_id === house.id && e.event_date === selectedDate && e.event_type === "mortality").reduce((s, e) => s + Number(e.quantity ?? 0), 0);
-                const hasData = eggs > 0 || mort > 0;
-                return (
-                  <div key={house.id} className={`bg-card border rounded-2xl p-4 shadow-sm transition-all hover:shadow-md ${hasData ? "border-brand-green/20" : "border-border"}`}>
-                    <div className="flex items-start justify-between mb-3">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-[9px] font-bold bg-muted px-2 py-0.5 rounded-full text-muted-foreground uppercase tracking-widest">{house.farmCode}</span>
-                          {hasData && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />}
-                        </div>
-                        <h4 className="font-bold text-foreground text-base mt-1">{house.name}</h4>
-                        <p className="text-[10px] text-muted-foreground font-bold">Age {formatAge(house.flock)} · {house.farmName}</p>
-                      </div>
-                      <button
-                        onClick={() => { setActiveHouseIndex(idx); setShowLogModal(true); }}
-                        className="p-2 bg-brand-green/10 hover:bg-brand-green/20 text-brand-green rounded-xl transition-all active:scale-95"
-                      >
-                        <Plus className="w-4 h-4" />
-                      </button>
-                    </div>
-                    <div className="grid grid-cols-3 gap-2 mt-2">
-                      <div className="text-center">
-                        <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider">Eggs</p>
-                        <p className="text-base font-bold text-foreground">{eggs.toLocaleString()}</p>
-                      </div>
-                      <div className="text-center">
-                        <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider">Rate</p>
-                        <p className={`text-base font-bold ${rate > 80 ? "text-emerald-600" : rate > 50 ? "text-amber-500" : "text-red-500"}`}>{rate.toFixed(1)}%</p>
-                      </div>
-                      <div className="text-center">
-                        <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider">Birds</p>
-                        <p className="text-base font-bold text-foreground">{birds.toLocaleString()}</p>
-                      </div>
-                    </div>
-                    {mort > 0 && (
-                      <div className="mt-2 flex items-center gap-1.5 bg-red-50 dark:bg-red-950/20 text-red-600 rounded-lg px-2.5 py-1.5">
-                        <AlertTriangle className="w-3 h-3 flex-shrink-0" />
-                        <span className="text-[10px] font-bold">{mort} mortality reported today</span>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+            {/* Right: Compact Chart */}
+            <div className="xl:col-span-2 bg-card border border-border rounded-2xl p-4 shadow-sm flex flex-col h-[300px] xl:h-auto">
+              <div className="flex items-start justify-between mb-4 shrink-0">
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-tight text-foreground">Trend</h3>
+                  <p className="text-[10px] text-muted-foreground mt-0.5 capitalize flex items-center gap-1">
+                    {activeMetric.replace(/([A-Z])/g, " $1")}
+                    {filteredHouseIds.length > 0 && <span className="bg-brand-green/10 text-brand-green px-1.5 py-0.5 rounded-md font-bold">{filteredHouseIds.length} houses</span>}
+                  </p>
+                </div>
+                {filteredHouseIds.length > 0 && (
+                  <button
+                    onClick={() => setFilteredHouseIds([])}
+                    className="text-[9px] font-bold text-brand-green uppercase tracking-widest hover:underline flex-shrink-0 bg-brand-green/5 px-2 py-1 rounded-md"
+                  >
+                    Clear Filter
+                  </button>
+                )}
+              </div>
+              <div className="flex-1 min-h-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={chartData} margin={{ top: 5, right: 0, left: -25, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="metricGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor={metricStrokeColor} stopOpacity={0.18} />
+                        <stop offset="100%" stopColor={metricStrokeColor} stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(0,0,0,0.04)" />
+                    <XAxis
+                      dataKey="date"
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fontSize: 9, fontWeight: 700, fill: "var(--muted-foreground)" }}
+                      interval="preserveStartEnd"
+                      dy={8}
+                    />
+                    <YAxis
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fontSize: 9, fontWeight: 700, fill: "var(--muted-foreground)" }}
+                      width={40}
+                      tickFormatter={(v) => v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v}
+                    />
+                    <Tooltip content={<ChartTooltip />} cursor={{ stroke: metricStrokeColor, strokeWidth: 1, strokeDasharray: "4 4" }} />
+                    <Area
+                      type="monotone"
+                      dataKey={activeMetric}
+                      stroke={metricStrokeColor}
+                      strokeWidth={2.5}
+                      fill="url(#metricGradient)"
+                      dot={false}
+                      activeDot={{ r: 5, fill: metricStrokeColor, stroke: "var(--card)", strokeWidth: 2 }}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
             </div>
           </div>
         </div>

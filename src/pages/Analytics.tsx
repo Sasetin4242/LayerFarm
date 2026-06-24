@@ -185,12 +185,8 @@ export default function Analytics() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="font-display text-2xl font-bold text-foreground">Analytics</h2>
-          <p className="text-muted-foreground text-sm mt-0.5">30-day performance overview — production, sales, and AI-powered forecasting</p>
-        </div>
+      {/* Header Controls */}
+      <div className="flex justify-end gap-4">
         <button
           onClick={() => setShowExport(true)}
           className="inline-flex items-center gap-2 border border-border text-sm font-medium px-4 py-2.5 rounded-xl hover:bg-muted transition-colors text-foreground"

@@ -184,12 +184,8 @@ export default function Customers() {
   return (
     <div className="space-y-8 animate-fade-in">
 
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="font-display text-3xl font-extrabold text-foreground tracking-tight">Customers</h2>
-          <p className="text-muted-foreground text-sm mt-1 font-medium">Manage buyer relationships, purchase history, balances, and pricing tiers</p>
-        </div>
+      {/* Header Controls */}
+      <div className="flex justify-end gap-4">
         <button
           onClick={() => setShowAdd(true)}
           className="inline-flex items-center gap-2 bg-brand-green text-white text-sm font-bold px-5 py-2.5 rounded-2xl hover:bg-[#2E7D32] transition-all shadow-glow-green hover:scale-[1.02] active:scale-95"

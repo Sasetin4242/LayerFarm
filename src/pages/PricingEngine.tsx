@@ -49,12 +49,7 @@ export default function PricingEngine() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="font-display text-2xl font-bold text-foreground">Pricing Engine</h2>
-          <p className="text-muted-foreground text-sm mt-0.5">Dynamic pricing matrix for all egg grades — retail, wholesale, and distributor tiers</p>
-        </div>
-      </div>
+
 
       {/* Info banner */}
       <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/30 rounded-2xl p-4 flex items-start gap-3">

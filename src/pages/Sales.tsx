@@ -136,12 +136,8 @@ export default function Sales() {
   return (
     <div className="space-y-8 animate-fade-in">
 
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="font-display text-3xl font-extrabold text-foreground tracking-tight">Sales</h2>
-          <p className="text-muted-foreground text-sm mt-1 font-medium">Egg sales transactions, customer orders, and revenue tracking</p>
-        </div>
+      {/* Header Controls */}
+      <div className="flex justify-end gap-4">
         <div className="flex items-center gap-2.5">
           <button onClick={() => setShowExport(true)} className="inline-flex items-center gap-2 border border-border text-sm font-semibold px-4 py-2.5 rounded-2xl hover:bg-muted transition-all text-foreground hover:shadow-sm">
             <Download className="w-4 h-4" />Export
