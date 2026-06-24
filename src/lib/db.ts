@@ -1,21 +1,8 @@
-// LayerFarm Cloud — Firestore Data Layer
-// CRUD operations for all core modules, linked to authenticated user via Firebase
+// LayerFarm Cloud — Supabase Data Layer
+// CRUD operations for all core modules, linked to authenticated user via Supabase
 
-import { firestore, auth } from "@/lib/firebaseClient";
+import { supabase } from "@/lib/supabaseClient";
 import { getUser } from "@/lib/auth";
-import {
-  collection,
-  doc,
-  getDocs,
-  setDoc,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  query,
-  where,
-  orderBy,
-  limit as firestoreLimit,
-} from "firebase/firestore";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -96,267 +83,6 @@ export interface DbSaleTransaction {
   created_at: string;
 }
 
-// Helper to get active user ID
-function getActiveUserId(): string {
-  const localUser = getUser();
-  if (localUser?.id) return localUser.id;
-  const currentFbUser = auth.currentUser;
-  if (currentFbUser?.uid) return currentFbUser.uid;
-  throw new Error("User not authenticated");
-}
-
-// Helper to map Firestore docs to typed arrays
-function mapDocs<T>(snapshot: any): T[] {
-  const items: T[] = [];
-  snapshot.forEach((d: any) => {
-    items.push({ id: d.id, ...d.data() } as T);
-  });
-  return items;
-}
-
-// ─── Farms ────────────────────────────────────────────────────────────────────
-
-export const farmsDb = {
-  async list(): Promise<DbFarm[]> {
-    const userId = getActiveUserId();
-    const q = query(
-      collection(firestore, "farms"),
-      where("user_id", "==", userId)
-    );
-    const snap = await getDocs(q);
-    return mapDocs<DbFarm>(snap);
-  },
-
-  async create(farm: Omit<DbFarm, "id" | "user_id" | "created_at">): Promise<DbFarm> {
-    const userId = getActiveUserId();
-    const farmRef = doc(collection(firestore, "farms"));
-    const newFarm: DbFarm = {
-      ...farm,
-      id: farmRef.id,
-      user_id: userId,
-      created_at: new Date().toISOString(),
-    };
-    await setDoc(farmRef, newFarm);
-    return newFarm;
-  },
-
-  async update(id: string, updates: Partial<DbFarm>): Promise<DbFarm> {
-    const docRef = doc(firestore, "farms", id);
-    await updateDoc(docRef, updates as any);
-    return { id, ...updates } as DbFarm;
-  },
-};
-
-// ─── Production Logs ──────────────────────────────────────────────────────────
-
-export const productionDb = {
-  async list(limitCount = 50): Promise<DbProductionLog[]> {
-    const userId = getActiveUserId();
-    const q = query(
-      collection(firestore, "production_logs"),
-      where("user_id", "==", userId),
-      orderBy("log_date", "desc"),
-      firestoreLimit(limitCount)
-    );
-    const snap = await getDocs(q);
-    return mapDocs<DbProductionLog>(snap);
-  },
-
-  async listByDateRange(from: string, to: string): Promise<DbProductionLog[]> {
-    const userId = getActiveUserId();
-    const q = query(
-      collection(firestore, "production_logs"),
-      where("user_id", "==", userId),
-      where("log_date", ">=", from),
-      where("log_date", "<=", to),
-      orderBy("log_date", "desc")
-    );
-    const snap = await getDocs(q);
-    return mapDocs<DbProductionLog>(snap);
-  },
-
-  async create(log: Omit<DbProductionLog, "id" | "user_id" | "created_at">): Promise<DbProductionLog> {
-    const userId = getActiveUserId();
-    const docRef = doc(collection(firestore, "production_logs"));
-    const newLog: DbProductionLog = {
-      ...log,
-      id: docRef.id,
-      user_id: userId,
-      created_at: new Date().toISOString(),
-    };
-    await setDoc(docRef, newLog);
-    return newLog;
-  },
-
-  async delete(id: string): Promise<void> {
-    const docRef = doc(firestore, "production_logs", id);
-    await deleteDoc(docRef);
-  },
-};
-
-// ─── Inventory ────────────────────────────────────────────────────────────────
-
-export const inventoryDb = {
-  async list(): Promise<DbInventoryItem[]> {
-    const userId = getActiveUserId();
-    const q = query(
-      collection(firestore, "inventory_items"),
-      where("user_id", "==", userId),
-      orderBy("name", "asc")
-    );
-    const snap = await getDocs(q);
-    return mapDocs<DbInventoryItem>(snap);
-  },
-
-  async create(item: Omit<DbInventoryItem, "id" | "user_id" | "updated_at">): Promise<DbInventoryItem> {
-    const userId = getActiveUserId();
-    const docRef = doc(collection(firestore, "inventory_items"));
-    const newItem: DbInventoryItem = {
-      ...item,
-      id: docRef.id,
-      user_id: userId,
-      updated_at: new Date().toISOString(),
-    };
-    await setDoc(docRef, newItem);
-    return newItem;
-  },
-
-  async update(id: string, updates: Partial<DbInventoryItem>): Promise<DbInventoryItem> {
-    const docRef = doc(firestore, "inventory_items", id);
-    const changes = { ...updates, updated_at: new Date().toISOString() };
-    await updateDoc(docRef, changes as any);
-    return { id, ...changes } as DbInventoryItem;
-  },
-
-  async delete(id: string): Promise<void> {
-    const docRef = doc(firestore, "inventory_items", id);
-    await deleteDoc(docRef);
-  },
-};
-
-// ─── Customers ────────────────────────────────────────────────────────────────
-
-export const customersDb = {
-  async list(): Promise<DbCustomer[]> {
-    const userId = getActiveUserId();
-    const q = query(
-      collection(firestore, "customers"),
-      where("user_id", "==", userId),
-      orderBy("created_at", "desc")
-    );
-    const snap = await getDocs(q);
-    return mapDocs<DbCustomer>(snap);
-  },
-
-  async create(customer: Omit<DbCustomer, "id" | "user_id" | "created_at">): Promise<DbCustomer> {
-    const userId = getActiveUserId();
-    const docRef = doc(collection(firestore, "customers"));
-    const newCustomer: DbCustomer = {
-      ...customer,
-      id: docRef.id,
-      user_id: userId,
-      created_at: new Date().toISOString(),
-    };
-    await setDoc(docRef, newCustomer);
-    return newCustomer;
-  },
-
-  async update(id: string, updates: Partial<DbCustomer>): Promise<DbCustomer> {
-    const docRef = doc(firestore, "customers", id);
-    await updateDoc(docRef, updates as any);
-    return { id, ...updates } as DbCustomer;
-  },
-
-  async delete(id: string): Promise<void> {
-    const docRef = doc(firestore, "customers", id);
-    await deleteDoc(docRef);
-  },
-};
-
-// ─── Customer Notes ───────────────────────────────────────────────────────────
-
-export const customerNotesDb = {
-  async list(customerId: string): Promise<DbCustomerNote[]> {
-    const userId = getActiveUserId();
-    const q = query(
-      collection(firestore, "customer_notes"),
-      where("user_id", "==", userId),
-      where("customer_id", "==", customerId),
-      orderBy("created_at", "desc")
-    );
-    const snap = await getDocs(q);
-    return mapDocs<DbCustomerNote>(snap);
-  },
-
-  async create(customerId: string, note: string): Promise<DbCustomerNote> {
-    const userId = getActiveUserId();
-    const docRef = doc(collection(firestore, "customer_notes"));
-    const newNote: DbCustomerNote = {
-      id: docRef.id,
-      customer_id: customerId,
-      user_id: userId,
-      note,
-      created_at: new Date().toISOString(),
-    };
-    await setDoc(docRef, newNote);
-    return newNote;
-  },
-
-  async delete(id: string): Promise<void> {
-    const docRef = doc(firestore, "customer_notes", id);
-    await deleteDoc(docRef);
-  },
-};
-
-// ─── Sales ────────────────────────────────────────────────────────────────────
-
-export const salesDb = {
-  async list(limitCount = 100): Promise<DbSaleTransaction[]> {
-    const userId = getActiveUserId();
-    const q = query(
-      collection(firestore, "sales_transactions"),
-      where("user_id", "==", userId),
-      orderBy("sale_date", "desc"),
-      firestoreLimit(limitCount)
-    );
-    const snap = await getDocs(q);
-    return mapDocs<DbSaleTransaction>(snap);
-  },
-
-  async listByCustomer(customerId: string): Promise<DbSaleTransaction[]> {
-    const userId = getActiveUserId();
-    const q = query(
-      collection(firestore, "sales_transactions"),
-      where("user_id", "==", userId),
-      where("customer_id", "==", customerId),
-      orderBy("sale_date", "desc"),
-      firestoreLimit(20)
-    );
-    const snap = await getDocs(q);
-    return mapDocs<DbSaleTransaction>(snap);
-  },
-
-  async create(sale: Omit<DbSaleTransaction, "id" | "user_id" | "created_at">): Promise<DbSaleTransaction> {
-    const userId = getActiveUserId();
-    const docRef = doc(collection(firestore, "sales_transactions"));
-    const newSale: DbSaleTransaction = {
-      ...sale,
-      id: docRef.id,
-      user_id: userId,
-      created_at: new Date().toISOString(),
-    };
-    await setDoc(docRef, newSale);
-    return newSale;
-  },
-
-  async markPaid(id: string): Promise<void> {
-    const docRef = doc(firestore, "sales_transactions", id);
-    await updateDoc(docRef, { payment_status: "paid" });
-  },
-};
-
-// ─── Production Ledger ────────────────────────────────────────────────────────
-
 export interface DbProductionLedgerEntry {
   id: string;
   user_id: string;
@@ -377,6 +103,296 @@ export interface DbProductionLedgerEntry {
   created_at: string;
 }
 
+// Helper to get active user ID
+function getActiveUserId(): string {
+  const localUser = getUser();
+  if (localUser?.id) return localUser.id;
+  throw new Error("User not authenticated");
+}
+
+// ─── Farms ────────────────────────────────────────────────────────────────────
+
+export const farmsDb = {
+  async list(): Promise<DbFarm[]> {
+    const userId = getActiveUserId();
+    const { data, error } = await supabase
+      .from("farms")
+      .select("*")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+    return data || [];
+  },
+
+  async create(farm: Omit<DbFarm, "id" | "user_id" | "created_at">): Promise<DbFarm> {
+    const userId = getActiveUserId();
+    const { data, error } = await supabase
+      .from("farms")
+      .insert([
+        {
+          ...farm,
+          user_id: userId,
+        },
+      ])
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  },
+
+  async update(id: string, updates: Partial<DbFarm>): Promise<DbFarm> {
+    const { data, error } = await supabase
+      .from("farms")
+      .update(updates)
+      .eq("id", id)
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  },
+};
+
+// ─── Production Logs ──────────────────────────────────────────────────────────
+
+export const productionDb = {
+  async list(limitCount = 50): Promise<DbProductionLog[]> {
+    const userId = getActiveUserId();
+    const { data, error } = await supabase
+      .from("production_logs")
+      .select("*")
+      .eq("user_id", userId)
+      .order("log_date", { ascending: false })
+      .limit(limitCount);
+    if (error) throw error;
+    return data || [];
+  },
+
+  async listByDateRange(from: string, to: string): Promise<DbProductionLog[]> {
+    const userId = getActiveUserId();
+    const { data, error } = await supabase
+      .from("production_logs")
+      .select("*")
+      .eq("user_id", userId)
+      .gte("log_date", from)
+      .lte("log_date", to)
+      .order("log_date", { ascending: false });
+    if (error) throw error;
+    return data || [];
+  },
+
+  async create(log: Omit<DbProductionLog, "id" | "user_id" | "created_at">): Promise<DbProductionLog> {
+    const userId = getActiveUserId();
+    const { data, error } = await supabase
+      .from("production_logs")
+      .insert([
+        {
+          ...log,
+          user_id: userId,
+        },
+      ])
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  },
+
+  async delete(id: string): Promise<void> {
+    const { error } = await supabase.from("production_logs").delete().eq("id", id);
+    if (error) throw error;
+  },
+};
+
+// ─── Inventory ────────────────────────────────────────────────────────────────
+
+export const inventoryDb = {
+  async list(): Promise<DbInventoryItem[]> {
+    const userId = getActiveUserId();
+    const { data, error } = await supabase
+      .from("inventory_items")
+      .select("*")
+      .eq("user_id", userId)
+      .order("name", { ascending: true });
+    if (error) throw error;
+    return data || [];
+  },
+
+  async create(item: Omit<DbInventoryItem, "id" | "user_id" | "updated_at">): Promise<DbInventoryItem> {
+    const userId = getActiveUserId();
+    const { data, error } = await supabase
+      .from("inventory_items")
+      .insert([
+        {
+          ...item,
+          user_id: userId,
+          updated_at: new Date().toISOString(),
+        },
+      ])
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  },
+
+  async update(id: string, updates: Partial<DbInventoryItem>): Promise<DbInventoryItem> {
+    const { data, error } = await supabase
+      .from("inventory_items")
+      .update({
+        ...updates,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", id)
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  },
+
+  async delete(id: string): Promise<void> {
+    const { error } = await supabase.from("inventory_items").delete().eq("id", id);
+    if (error) throw error;
+  },
+};
+
+// ─── Customers ────────────────────────────────────────────────────────────────
+
+export const customersDb = {
+  async list(): Promise<DbCustomer[]> {
+    const userId = getActiveUserId();
+    const { data, error } = await supabase
+      .from("customers")
+      .select("*")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    return data || [];
+  },
+
+  async create(customer: Omit<DbCustomer, "id" | "user_id" | "created_at">): Promise<DbCustomer> {
+    const userId = getActiveUserId();
+    const { data, error } = await supabase
+      .from("customers")
+      .insert([
+        {
+          ...customer,
+          user_id: userId,
+        },
+      ])
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  },
+
+  async update(id: string, updates: Partial<DbCustomer>): Promise<DbCustomer> {
+    const { data, error } = await supabase
+      .from("customers")
+      .update(updates)
+      .eq("id", id)
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  },
+
+  async delete(id: string): Promise<void> {
+    const { error } = await supabase.from("customers").delete().eq("id", id);
+    if (error) throw error;
+  },
+};
+
+// ─── Customer Notes ───────────────────────────────────────────────────────────
+
+export const customerNotesDb = {
+  async list(customerId: string): Promise<DbCustomerNote[]> {
+    const userId = getActiveUserId();
+    const { data, error } = await supabase
+      .from("customer_notes")
+      .select("*")
+      .eq("user_id", userId)
+      .eq("customer_id", customerId)
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    return data || [];
+  },
+
+  async create(customerId: string, note: string): Promise<DbCustomerNote> {
+    const userId = getActiveUserId();
+    const { data, error } = await supabase
+      .from("customer_notes")
+      .insert([
+        {
+          customer_id: customerId,
+          user_id: userId,
+          note,
+        },
+      ])
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  },
+
+  async delete(id: string): Promise<void> {
+    const { error } = await supabase.from("customer_notes").delete().eq("id", id);
+    if (error) throw error;
+  },
+};
+
+// ─── Sales ────────────────────────────────────────────────────────────────────
+
+export const salesDb = {
+  async list(limitCount = 100): Promise<DbSaleTransaction[]> {
+    const userId = getActiveUserId();
+    const { data, error } = await supabase
+      .from("sales_transactions")
+      .select("*")
+      .eq("user_id", userId)
+      .order("sale_date", { ascending: false })
+      .limit(limitCount);
+    if (error) throw error;
+    return data || [];
+  },
+
+  async listByCustomer(customerId: string): Promise<DbSaleTransaction[]> {
+    const userId = getActiveUserId();
+    const { data, error } = await supabase
+      .from("sales_transactions")
+      .select("*")
+      .eq("user_id", userId)
+      .eq("customer_id", customerId)
+      .order("sale_date", { ascending: false })
+      .limit(20);
+    if (error) throw error;
+    return data || [];
+  },
+
+  async create(sale: Omit<DbSaleTransaction, "id" | "user_id" | "created_at">): Promise<DbSaleTransaction> {
+    const userId = getActiveUserId();
+    const { data, error } = await supabase
+      .from("sales_transactions")
+      .insert([
+        {
+          ...sale,
+          user_id: userId,
+        },
+      ])
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  },
+
+  async markPaid(id: string): Promise<void> {
+    const { error } = await supabase
+      .from("sales_transactions")
+      .update({ payment_status: "paid" })
+      .eq("id", id);
+    if (error) throw error;
+  },
+};
+
+// ─── Production Ledger ────────────────────────────────────────────────────────
+
 export const productionLedgerDb = {
   async listByDateRange(
     from: string,
@@ -384,44 +400,46 @@ export const productionLedgerDb = {
     filters?: { type?: string; houseId?: string; flockId?: string }
   ): Promise<DbProductionLedgerEntry[]> {
     const userId = getActiveUserId();
-    let q = query(
-      collection(firestore, "production_ledger"),
-      where("user_id", "==", userId),
-      where("event_date", ">=", from),
-      where("event_date", "<=", to),
-      orderBy("event_date", "desc")
-    );
+    let queryBuilder = supabase
+      .from("production_ledger")
+      .select("*")
+      .eq("user_id", userId)
+      .gte("event_date", from)
+      .lte("event_date", to);
 
     if (filters?.type && filters.type !== "all") {
-      q = query(q, where("event_type", "==", filters.type));
+      queryBuilder = queryBuilder.eq("event_type", filters.type);
     }
     if (filters?.houseId && filters.houseId !== "all") {
-      q = query(q, where("house_id", "==", filters.houseId));
+      queryBuilder = queryBuilder.eq("house_id", filters.houseId);
     }
     if (filters?.flockId && filters.flockId !== "all") {
-      q = query(q, where("flock_id", "==", filters.flockId));
+      queryBuilder = queryBuilder.eq("flock_id", filters.flockId);
     }
 
-    const snap = await getDocs(q);
-    return mapDocs<DbProductionLedgerEntry>(snap);
+    const { data, error } = await queryBuilder.order("event_date", { ascending: false });
+    if (error) throw error;
+    return data || [];
   },
 
   async create(entry: Omit<DbProductionLedgerEntry, "id" | "user_id" | "created_at">): Promise<DbProductionLedgerEntry> {
     const userId = getActiveUserId();
-    const docRef = doc(collection(firestore, "production_ledger"));
-    const newEntry: DbProductionLedgerEntry = {
-      ...entry,
-      id: docRef.id,
-      user_id: userId,
-      created_at: new Date().toISOString(),
-    };
-    await setDoc(docRef, newEntry);
-    return newEntry;
+    const { data, error } = await supabase
+      .from("production_ledger")
+      .insert([
+        {
+          ...entry,
+          user_id: userId,
+        },
+      ])
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
   },
 
   async delete(id: string): Promise<void> {
-    const docRef = doc(firestore, "production_ledger", id);
-    await deleteDoc(docRef);
+    const { error } = await supabase.from("production_ledger").delete().eq("id", id);
+    if (error) throw error;
   },
 };
-
